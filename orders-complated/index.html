@@ -8,10 +8,10 @@
 <script src="../t.js"></script>
 <script>
 (function(){
-  var v = +(new URLSearchParams(location.search).get('v') || 0);
+  var q = new URLSearchParams(location.search), v = +(q.get('v') || 0), eid = q.get('eid') || '';
   if (v && !sessionStorage.getItem('px_done_' + location.search)) {
     sessionStorage.setItem('px_done_' + location.search, 1);
-    var go = function(){ if (window.fbq) fbq('track', 'Purchase', { currency: 'MAD', value: v }); };
+    var go = function(){ if (window.fbq) fbq('track', 'Purchase', { currency: 'MAD', value: v }, eid ? { eventID: eid } : {}); };
     if (window.fbq) go(); else document.addEventListener('DOMContentLoaded', go);
   }
 })();

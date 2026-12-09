@@ -45,8 +45,13 @@ document.addEventListener('submit', function (e) {
   var info = orderInfo(f), value = info.v;
   px('InitiateCheckout', { currency: 'MAD', value: value });
   var done = false;
-  var go = function () { if (done) return; done = true; location.href = THANK_YOU + '?v=' + value; };
-  var body = (function(){ var d = new URLSearchParams(new FormData(f)); d.set('العدد', info.n); d.set('الثمن', info.v); return d; })();
+  // one ID shared by the pixel and the Conversions API, so Meta counts the order once
+  var eid = 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  var ck = function (n) { var m = document.cookie.match('(?:^|; )' + n + '=([^;]*)'); return m ? decodeURIComponent(m[1]) : ''; };
+  var go = function () { if (done) return; done = true; location.href = THANK_YOU + '?v=' + value + '&eid=' + eid; };
+  var body = (function(){ var d = new URLSearchParams(new FormData(f)); d.set('العدد', info.n); d.set('الثمن', info.v);
+    d.set('_site', location.hostname); d.set('_eid', eid); d.set('_url', location.href); d.set('_ua', navigator.userAgent);
+    d.set('_fbp', ck('_fbp')); d.set('_fbc', ck('_fbc')); return d; })();
   // keepalive: the browser keeps sending the order even after the page changes
   try { fetch(f.action, { method: 'POST', mode: 'no-cors', body: body, keepalive: true }); }
   catch (err) { try { navigator.sendBeacon(f.action, body); } catch (e2) {} }
