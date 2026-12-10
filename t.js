@@ -35,6 +35,10 @@ function orderBase(f) {
   return { n: n, v: v };
 }
 
+// visitor IP, sent with the order (hidden column in the sheet, used to block fake orders)
+window.__tfip = '';
+try { fetch('https://api.ipify.org?format=json').then(function (r) { return r.json(); }).then(function (j) { window.__tfip = j.ip || ''; }).catch(function () {}); } catch (e) {}
+
 // ===== 1 order every 12 hours per browser (stops fake / repeated orders) =====
 var ORDER_GAP = 12 * 3600 * 1000;
 function lastOrder() {
@@ -80,7 +84,7 @@ document.addEventListener('submit', function (e) {
   var eid = 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   var ck = function (n) { var m = document.cookie.match('(?:^|; )' + n + '=([^;]*)'); return m ? decodeURIComponent(m[1]) : ''; };
   var go = function () { if (done) return; done = true; location.href = THANK_YOU + '?v=' + value + '&eid=' + eid; };
-  var body = (function(){ var d = new URLSearchParams(new FormData(f)); d.set('العدد', info.n); d.set('الثمن', info.v);
+  var body = (function(){ var d = new URLSearchParams(new FormData(f)); d.set('العدد', info.n); d.set('الثمن', info.v); d.set('_ip', window.__tfip || '');
     d.set('_site', location.hostname); d.set('_eid', eid); d.set('_url', location.href); d.set('_ua', navigator.userAgent);
     d.set('_fbp', ck('_fbp')); d.set('_fbc', ck('_fbc')); return d; })();
   // keepalive: the browser keeps sending the order even after the page changes
